@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrunchBites - Menú Familiar Interactivo</title>
+    <!-- Cargando el compilador CDN de Tailwind CSS para estilos modernos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-card: #1E1E1E;
+            --brand-red: #E53935;
+            --brand-yellow: #FFB300;
+        }
+        body { 
+            background-color: var(--bg-dark); 
+            color: #ffffff; 
+            scroll-behavior: smooth; 
+            overflow-x: hidden; 
+        }
+        .bg-card { background-color: var(--bg-card); }
+        .text-yellow { color: var(--brand-yellow); }
+        .bg-red-btn { background-color: var(--brand-red); }
+        .bg-red-btn:hover { background-color: #C62828; }
+        
+        /* Eliminar barra de desplazamiento horizontal antiestética */
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Scrollbar del carrito lateral */
+        .cart-scroll::-webkit-scrollbar { width: 6px; }
+        .cart-scroll::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+    </style>
+</head>
+<body class="font-sans antialiased relative">
+
+    <!-- BANNER DE MESA (Se muestra si se escanea el QR de una mesa en particular) -->
+    <div id="mesa-banner" class="hidden bg-yellow-500 text-black text-center py-2.5 px-4 font-black tracking-widest text-xs md:text-sm uppercase animate-pulse z-50 relative border-b border-black">
+        🍽️ Pedido desde la <span id="mesa-banner-number">MESA</span> — ¡Llevaremos la comida directo a tu ubicación!
+    </div>
+
+    <!-- 1. BARRA DE NAVEGACIÓN -->
+    <nav class="sticky top-0 z-40 bg-[#1E1E1E]/95 backdrop-blur-md border-b border-gray-800 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl">⚡</span>
+            <span class="font-black text-xl tracking-wider text-white">CRUNCH<span class="text-yellow">BITES</span></span>
+        </div>
+        
+        <!-- Enlaces Rápidos -->
+        <div class="hidden md:flex gap-8 text-sm font-medium text-gray-300">
+            <a href="#inicio" class="hover:text-yellow-400 transition">Inicio</a>
+            <a href="#historia" class="hover:text-yellow-400 transition">Nuestra Historia</a>
+            <a href="#menu" class="hover:text-yellow-400 transition">Menú</a>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-4">
+            <!-- BOTÓN QR INTERACTIVO -->
+            <button onclick="openQrModal()" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-gray-600 text-yellow text-xs sm:text-sm font-bold px-3 sm:px-4 py-2.5 rounded-full cursor-pointer transition flex items-center gap-2">
+                <span>📱</span>
+                <span class="hidden md:inline">Código QR</span>
+            </button>
+
+            <!-- Botón que abre el carrito lateral -->
+            <button id="cart-btn" onclick="toggleCart()" class="bg-red-btn text-white px-5 py-2 rounded-full font-bold text-sm tracking-wide shadow-lg shadow-red-900/40 transition-all transform hover:scale-105 cursor-pointer flex items-center gap-2">
+                <span>🛒</span>
+                <span>(<span id="cart-count">0</span>)</span>
+                <span class="hidden sm:inline border-l border-red-400 pl-2 ml-1">$<span id="cart-total-nav">0.00</span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 2. HERO SECTION -->
+    <header id="inicio" class="max-w-7xl mx-auto px-6 py-12 md:py-20 grid md:grid-cols-2 gap-12 items-center">
+        <div class="space-y-6">
+            <span class="bg-yellow-400/10 text-yellow text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest">Receta Familiar de Generación en Generación</span>
+            <h1 class="text-4xl md:text-6xl font-black leading-tight">
+                El sabor honesto <br><span class="text-yellow">hecho con amor.</span>
+            </h1>
+            <p class="text-gray-400 text-lg leading-relaxed">
+                No somos solo comida rápida; somos el legado de nuestra familia directo a tu mesa. Ingredientes seleccionados a mano cada mañana y preparados al momento.
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a href="#menu" class="bg-red-btn text-white px-8 py-3.5 rounded-xl font-bold transition-all shadow-lg shadow-red-900/30 transform hover:scale-105 inline-block">Ver Menú Completo</a>
+                <a href="#historia" class="border border-gray-700 hover:border-gray-500 text-white px-6 py-3.5 rounded-xl font-bold transition inline-block">Nuestra Historia</a>
+            </div>
+        </div>
+        <div class="relative flex justify-center">
+            <div class="absolute w-72 h-72 bg-amber-500/10 rounded-full blur-3xl -z-10"></div>
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=600&auto=format&fit=crop" alt="Hero Burger" class="w-full max-w-md object-contain drop-shadow-[0_20px_50px_rgba(229,57,53,0.35)] rounded-2xl">
+        </div>
+    </header>
+
+    <!-- 3. SECCIÓN EMOTIVA: NUESTRA HISTORIA -->
+    <section id="historia" class="py-16 bg-[#181818] border-y border-gray-800">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-12 gap-12 items-center">
+            
+            <!-- Imagen evocadora familiar / rústica -->
+            <div class="md:col-span-5 relative group">
+                <div class="absolute inset-0 bg-gradient-to-tr from-amber-500/20 to-red-500/10 rounded-3xl -rotate-2 transform group-hover:rotate-0 transition duration-300"></div>
+                <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=600&auto=format&fit=crop" alt="Cocina familiar rústica" class="relative rounded-3xl object-cover w-full h-80 md:h-96 shadow-2xl border border-gray-800 transform rotate-1 group-hover:rotate-0 transition duration-300">
+                <div class="absolute -bottom-4 -right-4 bg-[#1E1E1E] border border-gray-800 rounded-2xl p-4 shadow-xl hidden sm:block">
+                    <span class="text-3xl block">👵🍽️</span>
+                    <p class="text-xs font-bold text-gray-400">Receta Original<br><span class="text-yellow text-sm">Desde 1988</span></p>
+                </div>
+            </div>
+
+            <!-- Narrativa del restaurante familiar -->
+            <div class="md:col-span-7 space-y-6">
+                <span class="text-xs font-bold text-red-500 uppercase tracking-widest block">Cómo Empezó Todo</span>
+                <h2 class="text-3xl md:text-4xl font-black text-white">Nuestra Cocina es un <br><span class="text-yellow">Legado Familiar</span></h2>
+                
+                <p class="text-gray-300 text-base leading-relaxed">
+                    Todo comenzó en la pequeña cocina de la <strong>Abuela Elena en 1988</strong>. Con una vieja plancha de hierro fundido, una receta secreta de pan artesanal y el deseo inquebrantable de juntar a toda la familia alrededor de una mesa los fines de semana. 
+                </p>
+                <p class="text-gray-300 text-base leading-relaxed">
+                    Elena solía decir que <em>"la buena comida no tiene prisa, pero sí alma"</em>. Con esa filosofía, lo que empezó como un pequeño puesto de barrio para deleitar a los vecinos, hoy es <strong>CrunchBites</strong>. 
+                </p>
+                <p class="text-gray-400 text-sm italic border-l-4 border-amber-500 pl-4 py-1">
+                    Tres generaciones después, seguimos moliendo nuestra carne de forma artesanal cada mañana, horneando el pan diariamente y sirviendo con la misma sonrisa y pasión con la que Elena preparaba su primera Smash Burger.
+                </p>
+                
+                <div class="pt-2 flex items-center gap-4">
+                    <div class="flex -space-x-2">
+                        <span class="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center font-bold border-2 border-[#1E1E1E] text-sm">👨‍🍳</span>
+                        <span class="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center font-bold border-2 border-[#1E1E1E] text-sm">👩‍🍳</span>
+                        <span class="w-10 h-10 rounded-full bg-yellow-500 flex items-center justify-center font-bold border-2 border-[#1E1E1E] text-sm">👦</span>
+                    </div>
+                    <span class="text-xs text-gray-400 font-medium">De nuestra familia para la tuya, con amor.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. FILTROS INTERACTIVOS -->
+    <section id="menu" class="max-w-7xl mx-auto px-6 py-12 scroll-mt-24">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h2 class="text-3xl font-black uppercase tracking-wide border-l-4 border-amber-500 pl-3">Nuestro Menú</h2>
+                <p class="text-gray-400 text-sm mt-1">Selecciona una categoría para empezar a personalizar tu orden</p>
+            </div>
+        </div>
+        
+        <div class="flex gap-4 overflow-x-auto pb-4 scrollbar-none mb-8">
+            <button onclick="filterMenu('all', this)" class="filter-btn bg-amber-500 text-black px-6 py-3 rounded-full font-bold flex items-center gap-2 shrink-0 cursor-pointer transition">✨ Todo el Menú</button>
+            <button onclick="filterMenu('burger', this)" class="filter-btn bg-card hover:bg-gray-800 text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 shrink-0 transition cursor-pointer">🍔 Hamburguesas</button>
+            <button onclick="filterMenu('chicken', this)" class="filter-btn bg-card hover:bg-gray-800 text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 shrink-0 transition cursor-pointer">🍗 Pollo Crujiente</button>
+            <button onclick="filterMenu('sides', this)" class="filter-btn bg-card hover:bg-gray-800 text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 shrink-0 transition cursor-pointer">🍟 Acompañantes</button>
+            <button onclick="filterMenu('drinks', this)" class="filter-btn bg-card hover:bg-gray-800 text-white px-6 py-3 rounded-full font-bold flex items-center gap-2 shrink-0 transition cursor-pointer">🥤 Bebidas</button>
+        </div>
+
+        <!-- REJILLA DE PRODUCTOS -->
+        <div id="product-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            
+            <!-- Hamburguesa Premium -->
+            <div class="item-card bg-card rounded-2xl overflow-hidden border border-gray-800/60 hover:border-gray-700 transition group" data-category="burger">
+                <div class="overflow-hidden bg-gray-900 h-48 flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=500&auto=format&fit=crop" alt="Premium Double Smash" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                </div>
+                <div class="p-5 space-y-4">
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-bold text-lg group-hover:text-yellow-400 transition leading-tight">Premium Double Smash</h3>
+                        <span class="text-xs bg-red-500/20 text-red-400 font-bold px-2 py-0.5 rounded">Firma</span>
+                    </div>
+                    <div class="flex justify-between items-center pt-2">
+                        <span class="text-xl font-black text-yellow">$9.90</span>
+                        <button onclick="openModal('Premium Double Smash', 9.90, 'https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=500')" class="bg-red-btn text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer hover:shadow-lg hover:shadow-red-900/50">
+                            Personalizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tenders de Pollo -->
+            <div class="item-card bg-card rounded-2xl overflow-hidden border border-gray-800/60 hover:border-gray-700 transition group" data-category="chicken">
+                <div class="overflow-hidden bg-gray-900 h-48 flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500&auto=format&fit=crop" alt="Crispy Chicken Tenders" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                </div>
+                <div class="p-5 space-y-4">
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-bold text-lg group-hover:text-yellow-400 transition leading-tight">Crispy Chicken Tenders</h3>
+                        <span class="text-xs bg-amber-500/20 text-yellow font-bold px-2 py-0.5 rounded">Crujiente</span>
+                    </div>
+                    <div class="flex justify-between items-center pt-2">
+                        <span class="text-xl font-black text-yellow">$7.50</span>
+                        <button onclick="openModal('Crispy Chicken Tenders', 7.50, 'https://images.unsplash.com/photo-1562967914-608f82629710?q=80&w=500')" class="bg-red-btn text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer hover:shadow-lg hover:shadow-red-900/50">
+                            Personalizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patatas con Cheddar -->
+            <div class="item-card bg-card rounded-2xl overflow-hidden border border-gray-800/60 hover:border-gray-700 transition group" data-category="sides">
+                <div class="overflow-hidden bg-gray-900 h-48 flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=500&auto=format&fit=crop" alt="Rustic Cheddar Fries" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                </div>
+                <div class="p-5 space-y-4">
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-bold text-lg group-hover:text-yellow-400 transition leading-tight">Rustic Cheddar Fries</h3>
+                        <span class="text-xs bg-gray-800 text-gray-400 font-bold px-2 py-0.5 rounded">Favorito</span>
+                    </div>
+                    <div class="flex justify-between items-center pt-2">
+                        <span class="text-xl font-black text-yellow">$4.20</span>
+                        <button onclick="openModal('Rustic Cheddar Fries', 4.20, 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=500')" class="bg-red-btn text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer hover:shadow-lg hover:shadow-red-900/50">
+                            Personalizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bebida Cola -->
+            <div class="item-card bg-card rounded-2xl overflow-hidden border border-gray-800/60 hover:border-gray-700 transition group" data-category="drinks">
+                <div class="overflow-hidden bg-gray-900 h-48 flex items-center justify-center">
+                    <img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=500&auto=format&fit=crop" alt="Cola Glacial" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                </div>
+                <div class="p-5 space-y-4">
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-bold text-lg group-hover:text-yellow-400 transition leading-tight">Cola Glacial</h3>
+                        <span class="text-xs bg-blue-500/20 text-blue-400 font-bold px-2 py-0.5 rounded">Muy Fría</span>
+                    </div>
+                    <div class="flex justify-between items-center pt-2">
+                        <span class="text-xl font-black text-yellow">$2.00</span>
+                        <button onclick="openModal('Cola Glacial', 2.00, 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?q=80&w=500')" class="bg-red-btn text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer hover:shadow-lg hover:shadow-red-900/50">
+                            Personalizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 5. MODAL DE PERSONALIZACIÓN -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-card w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl shadow-red-900/20 transform scale-95 transition-transform duration-300" id="modal-content">
+            
+            <div class="h-48 bg-gray-900 relative">
+                <button onclick="closeModal()" class="absolute top-4 right-4 bg-black/50 hover:bg-black text-white rounded-full w-8 h-8 flex items-center justify-center transition cursor-pointer z-10 border border-gray-600">✕</button>
+                <img id="modal-img" src="" alt="Producto" class="w-full h-full object-cover opacity-80">
+            </div>
+
+            <div class="p-6 max-h-[50vh] overflow-y-auto cart-scroll">
+                <h3 id="modal-title" class="text-2xl font-black mb-1">Nombre del Plato</h3>
+                <p class="text-gray-400 text-sm mb-6">Personaliza tu pedido a tu gusto.</p>
+
+                <!-- Extras -->
+                <div class="mb-6">
+                    <h4 class="font-bold text-yellow mb-3 border-b border-gray-700 pb-1">¿Añadir Extras?</h4>
+                    <label class="flex justify-between items-center bg-gray-800/50 p-3 rounded-lg mb-2 cursor-pointer hover:bg-gray-700 transition">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" class="extra-checkbox w-5 h-5 accent-amber-500" value="1.50" data-name="Doble Cheddar" onchange="updateModalPrice()">
+                            <span>Doble Queso Cheddar</span>
+                        </div>
+                        <span class="text-gray-400">+$1.50</span>
+                    </label>
+                    <label class="flex justify-between items-center bg-gray-800/50 p-3 rounded-lg mb-2 cursor-pointer hover:bg-gray-700 transition">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" class="extra-checkbox w-5 h-5 accent-amber-500" value="2.00" data-name="Bacon Crujiente" onchange="updateModalPrice()">
+                            <span>Bacon Ahumado Crujiente</span>
+                        </div>
+                        <span class="text-gray-400">+$2.00</span>
+                    </label>
+                </div>
+
+                <!-- Tamaños -->
+                <div class="mb-2">
+                    <h4 class="font-bold text-yellow mb-3 border-b border-gray-700 pb-1">Tamaño de Porción</h4>
+                    <label class="flex justify-between items-center bg-gray-800/50 p-3 rounded-lg mb-2 cursor-pointer hover:bg-gray-700 transition">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="size" class="size-radio w-5 h-5 accent-amber-500" value="0" data-name="Normal" checked onchange="updateModalPrice()">
+                            <span>Normal (Individual)</span>
+                        </div>
+                    </label>
+                    <label class="flex justify-between items-center bg-gray-800/50 p-3 rounded-lg mb-2 cursor-pointer hover:bg-gray-700 transition">
+                        <div class="flex items-center gap-3">
+                            <input type="radio" name="size" class="size-radio w-5 h-5 accent-amber-500" value="3.50" data-name="Combo Grande">
+                            <span>Hacerlo Combo Grande (Con Patatas y Bebida)</span>
+                        </div>
+                        <span class="text-gray-400">+$3.50</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="p-4 bg-gray-900 border-t border-gray-800 flex justify-between items-center">
+                <div class="text-lg">Total: <span id="modal-price" class="font-black text-yellow text-2xl">$0.00</span></div>
+                <button onclick="confirmAddToCart()" class="bg-red-btn text-white px-6 py-3 rounded-xl font-bold transition shadow-lg shadow-red-900/40 cursor-pointer hover:scale-105">
+                    Añadir al Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. PANEL DEL CARRITO (OFFCANVAS) -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden transition-opacity opacity-0" onclick="toggleCart()"></div>
+    
+    <div id="cart-panel" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-card shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-gray-800">
+        
+        <!-- Cabecera del carrito -->
+        <div class="p-6 border-b border-gray-800 flex justify-between items-center bg-gray-900">
+            <h2 class="text-2xl font-black text-white flex items-center gap-2">
+                🛒 Tu Pedido
+            </h2>
+            <button onclick="toggleCart()" class="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition cursor-pointer">✕</button>
+        </div>
+
+        <!-- Lista de productos en el carrito -->
+        <div id="cart-items-container" class="flex-1 overflow-y-auto cart-scroll p-6 space-y-4">
+            <div class="text-center text-gray-500 mt-10" id="empty-cart-msg">
+                <span class="text-4xl block mb-3">🍔</span>
+                ¿Hambre?<br>Empieza a añadir sabores a tu pedido.
+            </div>
+        </div>
+
+        <!-- Total y botón de pagar -->
+        <div class="p-6 bg-gray-900 border-t border-gray-800">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-gray-400 font-medium">Total a pagar:</span>
+                <span class="text-3xl font-black text-yellow">$<span id="cart-total-panel">0.00</span></span>
+            </div>
+            <button class="w-full bg-red-btn hover:bg-red-700 text-white py-4 rounded-xl font-black text-lg tracking-wide shadow-lg shadow-red-900/30 transition-transform active:scale-95 cursor-pointer">
+                CONFIRMAR PEDIDO ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- 6.5. MODAL DE QR INTERACTIVO -->
+    <div id="qr-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-card w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl shadow-yellow-500/5 border border-gray-800 transform scale-95 transition-transform duration-300" id="qr-modal-content">
+            <div class="p-6 text-center space-y-4">
+                <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                    <h3 class="text-lg font-black text-white flex items-center gap-2">
+                        <span>📱</span> Acceso QR Inteligente
+                    </h3>
+                    <button onclick="closeQrModal()" class="text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 rounded-full w-8 h-8 flex items-center justify-center transition cursor-pointer">✕</button>
+                </div>
+                
+                <p class="text-gray-400 text-xs leading-relaxed">
+                    Escanea este código con tu cámara para abrir el menú interactivo y pedir al instante.
+                </p>
+
+                <!-- Simulador de Mesas -->
+                <div class="bg-gray-900/60 p-3.5 rounded-2xl border border-gray-800 space-y-2">
+                    <label class="text-xs text-yellow font-bold block text-left">Asignar Mesa (Simulación):</label>
+                    <select id="qr-table-select" onchange="generateQrCode()" class="w-full bg-[#1E1E1E] border border-gray-750 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-yellow-500 cursor-pointer">
+                        <option value="">Llevar / Delivery General</option>
+                        <option value="1">Mesa N° 1</option>
+                        <option value="2">Mesa N° 2</option>
+                        <option value="3">Mesa N° 3</option>
+                        <option value="4">Mesa N° 4</option>
+                        <option value="5">Mesa N° 5</option>
+                    </select>
+                </div>
+
+                <!-- Imagen del QR Generada Dinámicamente -->
+                <div class="flex justify-center py-4 bg-white/5 rounded-2xl p-4 border border-gray-800/60 relative min-h-[220px] items-center">
+                    <img id="qr-image" src="" alt="Código QR" class="w-44 h-44 rounded-xl bg-white p-2 border-4 border-yellow shadow-xl hidden">
+                    <!-- Animación de carga -->
+                    <div id="qr-loader" class="text-yellow text-sm font-bold flex flex-col items-center gap-2">
+                        <span class="animate-bounce text-3xl">🍔</span> Generando Código QR...
+                    </div>
+                </div>
+
+                <!-- Leyenda de Mesa -->
+                <div id="qr-info-msg" class="text-xs text-amber-400 font-semibold tracking-wide"></div>
+
+                <!-- Botones de Acción Extra -->
+                <div class="pt-2 flex gap-2">
+                    <button onclick="copyCurrentLink()" class="flex-1 bg-gray-800 hover:bg-gray-750 text-gray-300 hover:text-white text-xs font-bold py-3 rounded-xl border border-gray-700 transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <span>🔗</span> Copiar Link
+                    </button>
+                    <button onclick="downloadQrCode()" class="flex-1 bg-red-btn text-white text-xs font-bold py-3 rounded-xl shadow-lg shadow-red-900/30 transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <span>📥</span> Descargar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. SCRIPTS DE INTERACTIVIDAD -->
+    <script>
+        // Memoria interna del carrito
+        let cart = [];
+        let currentItem = {};
+
+        const modal = document.getElementById('custom-modal');
+        const modalContent = document.getElementById('modal-content');
+        const cartPanel = document.getElementById('cart-panel');
+        const cartOverlay = document.getElementById('cart-overlay');
+
+        /* --- CONTROL DEL MODAL DE QR INTERACTIVO --- */
+        const qrModal = document.getElementById('qr-modal');
+        const qrModalContent = document.getElementById('qr-modal-content');
+        const qrImage = document.getElementById('qr-image');
+        const qrLoader = document.getElementById('qr-loader');
+        const qrTableSelect = document.getElementById('qr-table-select');
+        const qrInfoMsg = document.getElementById('qr-info-msg');
+
+        function openQrModal() {
+            qrModal.classList.remove('hidden');
+            generateQrCode();
+            setTimeout(() => {
+                qrModal.classList.remove('opacity-0');
+                qrModalContent.classList.remove('scale-95');
+                qrModalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeQrModal() {
+            qrModal.classList.add('opacity-0');
+            qrModalContent.classList.remove('scale-100');
+            qrModalContent.classList.add('scale-95');
+            setTimeout(() => qrModal.classList.add('hidden'), 300);
+        }
+
+        function generateQrCode() {
+            qrImage.classList.add('hidden');
+            qrLoader.classList.remove('hidden');
+            
+            // Obtener la URL de ejecución
+            let currentUrl = window.location.href;
+            
+            // Si es un archivo local de prueba (file://), usamos un dominio de ejemplo limpio para la simulación
+            if (currentUrl.startsWith('file://') || currentUrl.includes('localhost') || currentUrl.includes('127.0.0.1')) {
+                currentUrl = 'https://crunchbites.com/menu';
+            }
+
+            // Eliminar parámetro de mesa previo de la URL para evitar duplicados
+            try {
+                const urlObj = new URL(currentUrl);
+                urlObj.searchParams.delete('mesa');
+                currentUrl = urlObj.toString();
+            } catch (e) {
+                currentUrl = 'https://crunchbites.com/menu';
+            }
+
+            const tableNum = qrTableSelect.value;
+            let finalUrl = currentUrl;
+            
+            if (tableNum) {
+                try {
+                    const urlObj = new URL(currentUrl);
+                    urlObj.searchParams.set('mesa', tableNum);
+                    finalUrl = urlObj.toString();
+                } catch (e) {
+                    finalUrl += `?mesa=${tableNum}`;
+                }
+                qrInfoMsg.innerText = `📍 Configurado para Mesa N° ${tableNum}`;
+            } else {
+                qrInfoMsg.innerText = "🍔 Configurado como Enlace General";
+            }
+
+            // Generador de QR gratuito de alta fiabilidad y definición
+            const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&color=121212&bgcolor=ffffff&data=${encodeURIComponent(finalUrl)}`;
+            
+            qrImage.src = qrApiUrl;
+            qrImage.onload = () => {
+                qrLoader.classList.add('hidden');
+                qrImage.classList.remove('hidden');
+            };
+        }
+
+        function copyCurrentLink() {
+            let currentUrl = window.location.href;
+            if (currentUrl.startsWith('file://') || currentUrl.includes('localhost')) {
+                currentUrl = 'https://crunchbites.com/menu';
+            }
+            
+            const tableNum = qrTableSelect.value;
+            if (tableNum) {
+                try {
+                    const urlObj = new URL(currentUrl);
+                    urlObj.searchParams.set('mesa', tableNum);
+                    currentUrl = urlObj.toString();
+                } catch (e) {
+                    currentUrl += `?mesa=${tableNum}`;
+                }
+            }
+
+            // Copiado al portapapeles compatible
+            const el = document.createElement('textarea');
+            el.value = currentUrl;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            showToast(`¡Enlace copiado al portapapeles!`);
+        }
+
+        function downloadQrCode() {
+            if (qrImage.src) {
+                window.open(qrImage.src, '_blank');
+            }
+        }
+
+        // Mostrar un mensaje flotante elegante para evitar alert() (Mandatorio)
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-5 left-1/2 -translate-x-1/2 bg-yellow text-black px-6 py-3 rounded-full font-black shadow-2xl z-50 transition-all duration-300 transform translate-y-10 opacity-0 text-sm tracking-wide border-2 border-black";
+            toast.innerText = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            }, 50);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        /* --- CONTROL DEL MODAL DE PERSONALIZACIÓN --- */
+        function openModal(title, price, imgSrc) {
+            currentItem = { title, basePrice: price, imgSrc };
+            
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-img').src = imgSrc;
+            
+            // Limpiar inputs al abrir
+            document.querySelectorAll('.extra-checkbox').forEach(cb => cb.checked = false);
+            document.querySelector('input[name="size"][value="0"]').checked = true;
+            
+            updateModalPrice();
+
+            // Animación de aparición
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function updateModalPrice() {
+            let extrasTotal = 0;
+            document.querySelectorAll('.extra-checkbox:checked').forEach(cb => {
+                extrasTotal += parseFloat(cb.value);
+            });
+            let sizeExtra = parseFloat(document.querySelector('input[name="size"]:checked').value);
+
+            currentItem.finalTotal = currentItem.basePrice + extrasTotal + sizeExtra;
+            document.getElementById('modal-price').innerText = '$' + currentItem.finalTotal.toFixed(2);
+        }
+
+        function confirmAddToCart() {
+            // Recoger ingredientes extras
+            let selectedExtras = [];
+            document.querySelectorAll('.extra-checkbox:checked').forEach(cb => {
+                selectedExtras.push(cb.getAttribute('data-name'));
+            });
+
+            // Recoger tamaño de porción
+            let selectedSize = document.querySelector('input[name="size"]:checked').getAttribute('data-name');
+
+            // Añadir al carrito global
+            cart.push({
+                id: Date.now(),
+                title: currentItem.title,
+                imgSrc: currentItem.imgSrc,
+                extras: selectedExtras,
+                size: selectedSize,
+                price: currentItem.finalTotal
+            });
+
+            updateCartUI();
+
+            // Pequeña animación reactiva en el botón del carrito superior
+            const cartBtn = document.getElementById('cart-btn');
+            cartBtn.classList.add('scale-110', 'bg-yellow-500', 'text-black');
+            setTimeout(() => cartBtn.classList.remove('scale-110', 'bg-yellow-500', 'text-black'), 300);
+
+            closeModal();
+        }
+
+        /* --- CONTROL DEL CARRITO LATERAL (OFFCANVAS) --- */
+        function toggleCart() {
+            const isHidden = cartPanel.classList.contains('translate-x-full');
+            if (isHidden) {
+                cartOverlay.classList.remove('hidden');
+                setTimeout(() => {
+                    cartOverlay.classList.remove('opacity-0');
+                    cartPanel.classList.remove('translate-x-full');
+                }, 10);
+            } else {
+                cartPanel.classList.add('translate-x-full');
+                cartOverlay.classList.add('opacity-0');
+                setTimeout(() => cartOverlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function removeItem(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+            let total = 0;
+
+            // Actualizar número en el Navbar
+            document.getElementById('cart-count').innerText = cart.length;
+
+            if (cart.length === 0) {
+                container.innerHTML = '';
+                container.appendChild(emptyMsg);
+                emptyMsg.style.display = 'block';
+            } else {
+                emptyMsg.style.display = 'none';
+                container.innerHTML = ''; 
+
+                cart.forEach(item => {
+                    total += item.price;
+                    let extrasString = item.extras.length > 0 ? `+ ${item.extras.join(', ')}` : 'Sin extras';
+                    
+                    const itemHTML = `
+                        <div class="bg-gray-800/80 rounded-xl p-3 flex gap-4 items-center border border-gray-700/80 relative group">
+                            <img src="${item.imgSrc}" class="w-16 h-16 rounded-lg object-cover">
+                            <div class="flex-1">
+                                <h4 class="font-bold text-sm leading-tight text-white">${item.title}</h4>
+                                <p class="text-xs text-gray-400 mt-1">Porción: ${item.size}</p>
+                                <p class="text-[10px] text-yellow-500">${extrasString}</p>
+                                <div class="font-black text-amber-400 mt-1">$${item.price.toFixed(2)}</div>
+                            </div>
+                            <button onclick="removeItem(${item.id})" class="absolute top-2 right-2 text-gray-500 hover:text-red-500 transition cursor-pointer bg-gray-900 rounded-full w-6 h-6 flex items-center justify-center">✕</button>
+                        </div>
+                    `;
+                    container.innerHTML += itemHTML;
+                });
+            }
+
+            // Actualizar textos de total global
+            const formattedTotal = total.toFixed(2);
+            document.getElementById('cart-total-nav').innerText = formattedTotal;
+            document.getElementById('cart-total-panel').innerText = formattedTotal;
+        }
+
+        /* --- FILTRO INTERACTIVO DEL MENÚ --- */
+        function filterMenu(category, clickedElement = null) {
+            const cards = document.querySelectorAll('.item-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.getAttribute('data-category') === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Resaltar visualmente el botón activo
+            if (clickedElement) {
+                const buttons = clickedElement.parentElement.querySelectorAll('button');
+                buttons.forEach(btn => {
+                    btn.classList.remove('bg-amber-500', 'text-black');
+                    btn.classList.add('bg-card', 'text-white');
+                });
+                clickedElement.classList.remove('bg-card', 'text-white');
+                clickedElement.classList.add('bg-amber-500', 'text-black');
+            }
+        }
+
+        // LECTURA DINÁMICA DEL PARÁMETRO DE MESA AL CARGAR
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const mesa = urlParams.get('mesa');
+            if (mesa) {
+                const banner = document.getElementById('mesa-banner');
+                const bannerText = document.getElementById('mesa-banner-number');
+                if (banner && bannerText) {
+                    banner.classList.remove('hidden');
+                    bannerText.innerText = `MESA N° ${mesa}`;
+                }
+                // Pre-configurar el selector del modal QR para coincidir
+                if (qrTableSelect) {
+                    qrTableSelect.value = mesa;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
